@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#1b1420" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Dotty Karate</title>
+    <meta name="claude:search" content="A 3D arcade fighting game with seven cartoon fighters: a karate mom, her inventor daughter, a tai chi grandma, a wrestling coach, a breakdancer, a boxer and a shadow ninja. Play a short story mode, or battle the computer or a friend on another device over best-of-three rounds on five stages, with keyboard, gamepad or touch controls. Like a classic one-on-one versus fighter with specials, supers and combos." />
+    <script type="module" crossorigin src="./assets/index-Br3arWxS.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B2NFBMOD.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="view"></canvas>
+      <div id="flashOverlay"></div>
+
+      <!-- in-fight HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-top">
+          <div class="side p1">
+            <img class="hud-face" id="face0" alt="" />
+            <div class="side-main">
+              <div class="hp"><div class="hp-lag" id="lag0"></div><div class="hp-fill" id="hp0"></div></div>
+              <div class="nameRow"><span class="name" id="name0">DOTTY</span><span class="pips" id="pips0"></span></div>
+            </div>
+          </div>
+          <div id="timer">99</div>
+          <div class="side p2">
+            <img class="hud-face" id="face1" alt="" />
+            <div class="side-main">
+              <div class="hp"><div class="hp-lag" id="lag1"></div><div class="hp-fill" id="hp1"></div></div>
+              <div class="nameRow"><span class="name" id="name1">E.V.E.</span><span class="pips" id="pips1"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="hud-bottom">
+          <div class="meter p1"><div class="meter-fill" id="meter0"></div><span class="meter-label" id="meterLabel0">SUPER</span></div>
+          <div class="meter p2"><div class="meter-fill" id="meter1"></div><span class="meter-label" id="meterLabel1">SUPER</span></div>
+        </div>
+        <div class="combo p1" id="combo0"></div>
+        <div class="combo p2" id="combo1"></div>
+        <div id="announce"></div>
+        <div id="superBanner"><img class="sb-face" alt="" /><div class="sb-text"><div class="sb-name"></div><div class="sb-move"></div></div></div>
+        <div id="trainingInfo" class="hidden"></div>
+        <div id="netInfo" class="hidden"></div>
+        <div id="netWait" class="hidden">Waiting for your friend…</div>
+        <button id="pauseBtn" aria-label="Pause">II</button>
+      </div>
+
+      <!-- touch controls -->
+      <div id="touch" class="hidden">
+        <div id="stickZone"><div id="stick"><div id="knob"></div></div><div id="stickHint">MOVE</div></div>
+        <div id="buttons">
+          <button class="tbtn b-l" data-btn="16"><span>L</span><small>light</small></button>
+          <button class="tbtn b-h" data-btn="32"><span>H</span><small>heavy</small></button>
+          <button class="tbtn b-s" data-btn="64"><span>S</span><small>special</small></button>
+          <button class="tbtn b-super" data-btn="128" id="superBtn"><span>SUPER</span></button>
+          <button class="tbtn b-throw" data-btn="48"><span>THROW</span></button>
+          <button class="tbtn b-attack" data-btn="256"><span>ATTACK</span></button>
+        </div>
+      </div>
+
+      <!-- menus -->
+      <div id="screens">
+        <section id="scr-loading" class="screen active">
+          <div class="logo"><span class="l-dotty">DOTTY</span><span class="l-karate">KARATE</span></div>
+          <div class="loadbar"><div id="loadFill"></div></div>
+          <div id="loadText">Loading the dojo…</div>
+        </section>
+
+        <section id="scr-title" class="screen">
+          <div class="lineup" id="lineup"></div>
+          <div class="title-center">
+            <div class="logo big"><span class="l-dotty">DOTTY</span><span class="l-karate">KARATE</span></div>
+            <div class="tagline">Seven fighters. One dojo. No mercy (but snacks after).</div>
+            <button class="menu-btn primary" id="startBtn">PRESS START</button>
+            <div class="credits">Tap, click, or press Enter</div>
+          </div>
+        </section>
+
+        <section id="scr-menu" class="screen side-screen">
+          <div class="menu-panel">
+            <div class="logo small"><span class="l-dotty">DOTTY</span><span class="l-karate">KARATE</span></div>
+            <div class="menu-list slanted">
+              <button class="menu-btn" data-mode="story"><b>STORY</b><small>The Shadow Lotus: five chapters with Dotty</small></button>
+              <button class="menu-btn" data-mode="cpu"><b>VERSUS CPU</b><small>Any fighter, any stage, best of three</small></button>
+              <button class="menu-btn" data-mode="online"><b>VERSUS A FRIEND</b><small>Two phones or computers, with a room code</small></button>
+              <button class="menu-btn" data-mode="training"><b>TRAINING</b><small>Practice dummy, no timer</small></button>
+              <button class="menu-btn" data-mode="howto"><b>HOW TO PLAY</b><small>Controls and every move</small></button>
+              <button class="menu-btn" data-mode="options"><b>OPTIONS</b><small>CPU level, controls, sound</small></button>
+            </div>
+          </div>
+        </section>
+
+        <section id="scr-options" class="screen side-screen">
+          <div class="menu-panel">
+            <h2>OPTIONS</h2>
+            <div class="menu-list slanted">
+              <button class="menu-btn opt" data-opt="diff"><b>CPU LEVEL</b><span class="opt-val"></span></button>
+              <button class="menu-btn opt" data-opt="controls"><b>CONTROLS</b><span class="opt-val"></span></button>
+              <button class="menu-btn opt" data-opt="sound"><b>SOUND</b><span class="opt-val"></span></button>
+              <button class="menu-btn opt" data-opt="music"><b>MUSIC</b><span class="opt-val"></span></button>
+              <button class="menu-btn opt" data-opt="boxes"><b>HITBOXES</b><span class="opt-val"></span></button>
+            </div>
+            <div class="opt-help" id="optHelp"></div>
+            <button class="back-btn" data-back="menu">BACK</button>
+          </div>
+        </section>
+
+        <section id="scr-select" class="screen select-screen">
+          <div class="sel-panel p1" id="selP1">
+            <img class="sel-splash" alt="" />
+            <div class="sel-info">
+              <div class="sel-tag">P1</div>
+              <div class="sel-name"></div>
+              <div class="sel-title"></div>
+              <div class="sel-stats"></div>
+              <div class="sel-moves"></div>
+            </div>
+          </div>
+          <div class="sel-center">
+            <h2 id="selectTitle">CHOOSE YOUR FIGHTER</h2>
+            <div class="roster" id="roster"></div>
+            <div id="selectHint">Pick your fighter.</div>
+            <button class="back-btn" id="selectBack">BACK</button>
+          </div>
+          <div class="sel-panel p2" id="selP2">
+            <img class="sel-splash" alt="" />
+            <div class="sel-info">
+              <div class="sel-tag">CPU</div>
+              <div class="sel-name"></div>
+              <div class="sel-title"></div>
+              <div class="sel-stats"></div>
+              <div class="sel-moves"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="scr-stage" class="screen stage-screen">
+          <h2>CHOOSE A STAGE</h2>
+          <div class="stage-grid" id="stageGrid"></div>
+          <button class="back-btn" id="stageBack">BACK</button>
+        </section>
+
+        <section id="scr-vs" class="screen vs-screen">
+          <div class="vs-side p1"><img alt="" id="vsImg0" /><div class="vs-name" id="vsName0"></div></div>
+          <div class="vs-side p2"><img alt="" id="vsImg1" /><div class="vs-name" id="vsName1"></div></div>
+          <div class="vs-mark">VS</div>
+          <div class="vs-stage" id="vsStage"></div>
+          <div class="vs-load"><div id="vsFill"></div></div>
+        </section>
+
+        <section id="scr-story" class="screen side-screen">
+          <div class="menu-panel wide">
+            <h2>THE SHADOW LOTUS</h2>
+            <div class="story-sub">Somebody is challenging every dojo in the city. Dotty is going to find out who.</div>
+            <div class="menu-list slanted" id="chapterList"></div>
+            <button class="back-btn" data-back="menu">BACK</button>
+          </div>
+        </section>
+
+        <section id="scr-dialog" class="screen dialog-screen">
+          <img class="dlg-face left" id="dlgLeft" alt="" />
+          <img class="dlg-face right" id="dlgRight" alt="" />
+          <div class="dlg-chapter" id="dlgChapter"></div>
+          <div class="dlg-box" id="dlgBox">
+            <div class="dlg-name" id="dlgName"></div>
+            <div class="dlg-text" id="dlgText"></div>
+            <div class="dlg-next">▶</div>
+          </div>
+          <button class="dlg-skip" id="dlgSkip">SKIP ▶▶</button>
+        </section>
+
+        <section id="scr-howto" class="screen">
+          <h2>HOW TO PLAY</h2>
+          <div class="howto">
+            <div class="howto-col">
+              <h3>Controls</h3>
+              <table>
+                <tr><th></th><th>Keyboard</th><th>Gamepad</th></tr>
+                <tr><td>Move / jump / crouch</td><td>WASD or arrows</td><td>Stick or d-pad</td></tr>
+                <tr><td>Light</td><td>J</td><td>X / □</td></tr>
+                <tr><td>Heavy</td><td>K</td><td>Y / △</td></tr>
+                <tr><td>Special</td><td>L</td><td>A / ✕</td></tr>
+                <tr><td>Super (full meter)</td><td>I</td><td>B / ○ or RB</td></tr>
+                <tr><td>Throw (close)</td><td>U, or J+K</td><td>LB</td></tr>
+                <tr><td>Pause</td><td>Esc or P</td><td>Start</td></tr>
+              </table>
+              <p>Hold <b>back</b> to block. Crouch-block lows, stand-block jumping attacks. Throws beat blocking.</p>
+              <p><b>Down + Light</b> is a quick crouching jab and <b>Down + Heavy</b> a low attack: both must be blocked crouching. Light chains into Heavy and specials.</p>
+              <p><b>Simple controls</b> (in Options): one <b>ATTACK</b> button picks a punch, kick or special for the distance, and pressing it again after a hit makes a combo.</p>
+              <p><b>Versus a friend:</b> one player chooses <b>Create a room</b> and reads out the 4-letter code; the other chooses <b>Join a room</b> and types it in.</p>
+            </div>
+            <div class="howto-col moves" id="moveList"></div>
+          </div>
+          <button class="back-btn" data-back="menu">BACK</button>
+        </section>
+
+        <section id="scr-online" class="screen">
+          <h2>VERSUS A FRIEND</h2>
+          <div id="onlineMenu" class="menu-list">
+            <button class="menu-btn" id="hostBtn"><b>CREATE A ROOM</b><small>You get a code to give your friend</small></button>
+            <button class="menu-btn" id="joinBtn"><b>JOIN A ROOM</b><small>Type the code your friend gives you</small></button>
+          </div>
+          <div id="onlineHost" class="online-box hidden">
+            <div class="label">ROOM CODE</div>
+            <div id="roomCode">····</div>
+          </div>
+          <form id="onlineJoin" class="online-box hidden" autocomplete="off">
+            <div class="label">ROOM CODE</div>
+            <input id="codeInput" maxlength="4" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="go" placeholder="ABCD" aria-label="Room code" />
+            <button class="menu-btn primary" id="joinGo" type="submit">JOIN</button>
+          </form>
+          <div id="onlineStatus">Both devices need to be online. On the same Wi-Fi the game runs directly between them.</div>
+          <button class="back-btn" id="onlineBack">BACK</button>
+        </section>
+
+        <section id="scr-pause" class="screen dim">
+          <h2>PAUSED</h2>
+          <div class="menu-list slanted">
+            <button class="menu-btn" id="resumeBtn"><b>RESUME</b></button>
+            <button class="menu-btn" id="restartBtn"><b>RESTART MATCH</b></button>
+            <button class="menu-btn" id="charBtn"><b>CHANGE FIGHTER</b></button>
+            <button class="menu-btn" id="quitBtn"><b>MAIN MENU</b></button>
+          </div>
+        </section>
+
+        <section id="scr-results" class="screen results-screen">
+          <img class="res-splash" id="resSplash" alt="" />
+          <div class="res-panel">
+            <h2 id="resultTitle">YOU WIN!</h2>
+            <div id="resultSub"></div>
+            <div class="menu-list slanted">
+              <button class="menu-btn primary" id="rematchBtn"><b>REMATCH</b></button>
+              <button class="menu-btn" id="resCharBtn"><b>CHANGE FIGHTER</b></button>
+              <button class="menu-btn" id="resMenuBtn"><b>MAIN MENU</b></button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="rotate">
+        <div class="rotate-icon">📱</div>
+        <div>Turn your phone sideways to fight</div>
+      </div>
+    </div>
+  </body>
+</html>
